@@ -534,6 +534,8 @@ Maps JS APIは月1万ロードまで無料)。ユーザーは当面地理院タ�
    AIXM の差分が VM に届いていれば: scp で `aip/aixm_dist/` へ → `aixm_extract.py` → `--at <発効日>` を付けて
    `gen_aca_aixm --write` / `gen_asp_aixm --splice`(gen_asp の後)/ `gen_civ_aixm --write` / `gen_tra_aixm --write` / `gen_res_aixm --write` / `gen_jsdfa_aixm --write`
    「AIP に関する地図表示用データ」(Shapefile・AIRAC ごとにメールで案内)を `aip/geo/<日付>/` に展開してあれば `gen_geo`(geo.json)
+   **最後に `tools/aip_text.py <日付>`**: AIP を節・飛行場ごとのテキストにして Google Drive の同期フォルダ(マイドライブ/仕事/AIP_テキスト/<発効日>/)に置く。
+   利用者が iPhone の claude.ai プロジェクトから Drive のコネクタで読む(2026-12-07〜)。版は新しい方から2つ残す(今有効な版と次の版)。⚠ SWIM のデータなので本人の Drive だけ・共有しない
    **差分(AIXM_DIFF_*)は `tools/aixm_apply_diff.py` で全件に当ててから**回す(v6-298・2026-11-09)。VM の zip をそのまま `aip/aixm_dist/` に置けば中の xml を取り出し、
    差分の地物で全件の同じ地物を丸ごと置き換えて `AIXM_ALL_<差分の日時>.xml` を作る(生成器は最新の AIXM_ALL を読む)。差分の地物は**全部の版を持ち直している**
    (前の BASELINE の終わりも書き換わる)のでプロパティ単位の継ぎ足しは要らない。最初の差分 AIXM_DIFF_20261014044829 は 10/29 と 11/26 の両方の改正を含む
