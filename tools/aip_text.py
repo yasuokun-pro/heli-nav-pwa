@@ -5,10 +5,12 @@ AIP の PDF から、Claude(claude.ai のプロジェクト・iPhone)が読む�
 ==========================================================================================================
 入力: aip/1_AIP (PDF)/<日付>/(SWIM の AIP ファイルダウンロード。日付 = その版が有効になる日)
 出力: <Drive>/マイドライブ/仕事/AIP_テキスト/<YYYY-MM-DD>/
-        00_目次.md            … ファイルの一覧と使い方
+        00_INDEX.md           … ファイルの一覧(AD2 は ICAO と和名)と使い方
         GEN_1.2.txt …         … GEN・ENR は節(GEN 1.2・ENR 3.1 …)ごと
-        AD1.txt / AD2_RJTT_東京国際.txt … / AD3_RJTI_….txt / SUP.txt / AIC.txt
-      <Drive>/マイドライブ/仕事/AIP_テキスト/最初に読む.md … どの版が今有効か
+        AD1.txt / AD2_RJTT.txt … / AD3_RJTI.txt / SUP.txt / AIC.txt
+      <Drive>/マイドライブ/仕事/AIP_テキスト/README.md … どの版が今有効か
+⚠ **ファイル名は英数字だけ**にする。日本語が入ったファイル名は Google Drive のコネクタで中身が空で返る(2026-12-07 に確認。
+  GEN_2.4.txt は読めて AD2_RJTF_調布.txt・00_目次.md は空だった)。フォルダ名の日本語は問題ない
 ・ページの頭に「【GEN 1.2-3】」のようにページの柱を入れる(無ければ PDF のページ番号)
 ・同じ節・飛行場の有効日違いが並ぶので aip_pick で「その日に有効な版」を選ぶ(ENR_20261201 や RJOA__20261101 を読まない)
 ・日本語の文字の間に入る空白は詰める。表は -layout の桁のまま
@@ -112,12 +114,12 @@ def main():
     for sub, label in (('AD2_Combine', 'AD2'), ('AD3', 'AD3')):
         for f in pick(glob.glob(os.path.join(D, sub, '*.pdf'))):
             icao = os.path.basename(f).split('_')[0]
-            fn = '%s_%s%s.txt' % (label, icao, ('_' + re.sub(r'[\\/:*?"<>|()（）\s]', '', names[icao])) if names.get(icao) else '')
+            fn = '%s_%s.txt' % (label, icao)
             pgs = whole(f); write(os.path.join(tmp, fn), '%s %s %s' % (label, icao, names.get(icao, '')), eff, pgs, os.path.basename(f)); files.append((fn, '%s %s %s' % (label, icao, names.get(icao, '')), len(pgs)))
     for kind, title in (('SUP', 'AIP SUP(補足版)'), ('AIC', 'AIC(航空情報サーキュラー)')):
         f = part(glob.glob(os.path.join(D, kind + '_*.pdf')))
         if f: write(os.path.join(tmp, kind + '.txt'), title, eff, whole(f), os.path.basename(f)); files.append((kind + '.txt', title, 0))
-    with open(os.path.join(tmp, '00_目次.md'), 'w') as w:
+    with open(os.path.join(tmp, '00_INDEX.md'), 'w') as w:
         w.write('# AIP Japan %s 発効版 テキスト(%d ファイル)\n\n' % (eff, len(files)))
         w.write('次の版の発効日の前日まで有効。GEN・ENR は節ごと、AD2 は飛行場ごと(ICAO と和名)。ページの頭の【ENR 3.1-5】は AIP のページ\n\n')
         w.write('| ファイル | 内容 | ページ |\n|---|---|---|\n' + ''.join('| %s | %s | %s |\n' % (a, b, c or '') for a, b, c in files))
@@ -128,10 +130,10 @@ def main():
     vers = vers[:keep]
     today = datetime.date.today().isoformat()
     cur = next((v for v in vers if v <= today), vers[-1])
-    with open(os.path.join(base, '最初に読む.md'), 'w') as w:
+    with open(os.path.join(base, 'README.md'), 'w') as w:
         w.write('# AIP_テキスト の使い方\n\n'
                 '- フォルダ名は AIP の**発効日**。**発効日が今日以前で一番新しいフォルダ**が今有効な版(それより新しいものは次の版の先行分)\n'
-                '- 各フォルダの 00_目次.md にファイルの一覧。GEN・ENR は節ごと、AD2 は飛行場ごと\n'
+                '- 各フォルダの 00_INDEX.md にファイルの一覧。GEN・ENR は節ごと、AD2 は飛行場ごと(AD2_RJTT.txt。ICAO と和名の対応は 00_INDEX.md)\n'
                 '- 図・チャートは入っていない。正式なものは AIP 原本・NOTAM・SUP で確認する\n\n'
                 '置いてある版: %s(このファイルを作った %s 時点で有効なのは %s)\n' % (', '.join(vers), today, cur))
     sz = sum(os.path.getsize(os.path.join(dst, x)) for x in os.listdir(dst))
