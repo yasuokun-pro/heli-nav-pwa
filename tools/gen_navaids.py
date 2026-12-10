@@ -40,6 +40,9 @@ def parse(lines):
     LNG_RE=re.compile(r'(\d{7}(?:\.\d+)?)E')
     for i,ln in enumerate(lines):
         mlat=LAT_RE.search(ln); mtype=re.search(r'\b(VORTAC|VOR/DME|TACAN|VOR|DME|NDB)\b',ln)
+        # ⚠ 20261224 版の銚子(CVT)は種別 "TACAN" が経度の行に回った。同じ局の経度の行にある種別も見る(見ないと局ごと落ちる)
+        if mlat and not mtype and i+1<len(lines) and LNG_RE.search(lines[i+1]):
+            mtype=re.search(r'\b(VORTAC|VOR/DME|TACAN|VOR|DME|NDB)\b',lines[i+1])
         if not(mlat and mtype):continue
         typ=mtype.group(1)
         mid=re.search(r'\b([A-Z]{2,3})\b\s+(\d{3}\.\d+MHz|\d{3,4}MHz|\d{3}\.\d+kHz)',ln)
